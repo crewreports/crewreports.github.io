@@ -5,7 +5,8 @@
                 with no signal (in a car on the M1, in a crew room with bad wifi).
    You do NOT need to touch this file when you change wording in index.html. */
 
-const CACHE = 'transport-report-v1';
+const PREFIX = 'transport-report-';
+const CACHE = PREFIX + 'v1';
 
 const ASSETS = [
   './',
@@ -29,7 +30,9 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(
+        keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });

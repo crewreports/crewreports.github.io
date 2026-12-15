@@ -79,8 +79,10 @@ You can do all of this from an iPad or phone browser.
 ### Version numbers
 
 Each page shows a version in the footer so you can tell which copy someone is running.
-After a meaningful change, bump it in the page footer, and bump the `CACHE` name in
-that folder's `sw.js` to clear old cached copies.
+After a meaningful change, bump it in the page footer, and in that folder's `sw.js`
+change `const CACHE = PREFIX + 'v1';` to `'v2'` (and so on) to clear old cached copies.
+Leave `PREFIX` alone — it is what stops each tool's offline copy from clobbering the
+others.
 
 ---
 
