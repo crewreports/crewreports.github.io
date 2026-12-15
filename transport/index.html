@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transport Report</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Transport Report">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#16233a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../icon-192.png" type="image/png">
+<style>
+  :root{
+    --ink:#16233a;
+    --ink-soft:#5a6a85;
+    --paper:#f5f7fa;
+    --card:#ffffff;
+    --line:#dde4ee;
+    --accent:#e8490f;
+    --accent-soft:#fdece5;
+    --ok:#1a7f4f;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--paper);color:var(--ink);
+    padding:16px;max-width:680px;margin:0 auto;
+    -webkit-font-smoothing:antialiased;
+  }
+  .tip{
+    display:flex;gap:10px;align-items:flex-start;
+    background:var(--accent-soft);border:1px solid #f6c6b0;
+    border-radius:12px;padding:12px 12px 12px 14px;margin-bottom:14px;
+  }
+  .tip-body{flex:1;font-size:13px;line-height:1.5;color:#7a2c0d}
+  .tip-body b{color:#5e2109}
+  .tip-x{
+    background:none;border:0;font-size:20px;line-height:1;
+    color:#a6532f;cursor:pointer;padding:0 2px;font-family:inherit;flex-shrink:0;
+  }
+  header{margin:8px 0 20px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{font-size:22px;font-weight:700;letter-spacing:-.01em;margin-top:4px}
+  .sub{color:var(--ink-soft);font-size:13.5px;margin-top:4px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .card h2{font-size:12px;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:12px;font-weight:600}
+
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .field{flex:1;min-width:130px;margin-bottom:12px}
+  .field:last-child{margin-bottom:12px}
+  label{display:block;font-size:12.5px;font-weight:600;margin-bottom:5px;color:var(--ink)}
+  .hint{font-weight:400;color:var(--ink-soft)}
+  input[type=time],input[type=date],input[type=text],input[type=number],select{
+    width:100%;padding:10px 12px;font-size:16px;border:1.5px solid var(--line);
+    border-radius:10px;background:#fff;color:var(--ink);font-family:inherit;
+    appearance:none;-webkit-appearance:none;
+  }
+  input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .dur{display:flex;gap:8px;align-items:center}
+  .dur select{flex:1}
+  .dur span{font-family:var(--mono);color:var(--ink-soft);font-size:13px}
+
+  .seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{flex:1;padding:10px 6px;font-size:14px;border:0;background:#fff;color:var(--ink-soft);font-weight:600;cursor:pointer;font-family:inherit}
+  .seg button.on{background:var(--ink);color:#fff}
+
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+  .toggle-row:first-of-type{border-top:0;padding-top:0}
+  .toggle-row .t-label{font-size:14px;font-weight:600}
+  .toggle-row .t-sub{font-size:12px;color:var(--ink-soft);font-weight:400}
+  .switch{position:relative;width:46px;height:27px;flex-shrink:0}
+  .switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+  .knob{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.15s}
+  .knob::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;background:#fff;border-radius:50%;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .switch input:checked + .knob{background:var(--ok)}
+  .switch input:checked + .knob::after{transform:translateX(19px)}
+  .switch input:focus-visible + .knob{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* derived strip */
+  .derived{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px}
+  .d-item{background:var(--paper);border-radius:10px;padding:9px 10px}
+  .d-item .k{font-size:10.5px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+  .d-item .v{font-family:var(--mono);font-size:16px;font-weight:600;margin-top:2px}
+  .d-item .v.bad{color:var(--accent)}
+
+  .preview{
+    font-family:var(--mono);font-size:12.5px;line-height:1.65;
+    white-space:pre-wrap;background:var(--paper);border-radius:10px;
+    padding:14px;color:var(--ink);max-height:340px;overflow-y:auto;
+  }
+  .copybar{position:sticky;bottom:12px;margin-top:14px}
+  .copybtn{
+    width:100%;padding:15px;font-size:16px;font-weight:700;border:0;border-radius:12px;
+    background:var(--accent);color:#fff;cursor:pointer;font-family:inherit;
+    box-shadow:0 4px 14px rgba(232,73,15,.35);transition:.15s;
+  }
+  .copybtn:active{transform:scale(.985)}
+  .copybtn.done{background:var(--ok);box-shadow:0 4px 14px rgba(26,127,79,.3)}
+  .note{font-size:12px;color:var(--ink-soft);text-align:center;margin-top:10px}
+  .back{
+    display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+    color:var(--ink-soft);font-size:13px;font-weight:600;margin-bottom:12px;
+  }
+  .back:hover{color:var(--accent)}
+  footer{text-align:center;font-size:11.5px;color:var(--ink-soft);margin:18px 0 8px;line-height:1.6}
+  footer .ver{font-family:var(--mono)}
+  .offline-dot{display:none;align-items:center;gap:6px;justify-content:center;margin-top:4px;color:#8a5a1a}
+  .offline-dot.on{display:flex}
+  .offline-dot::before{content:"";width:7px;height:7px;border-radius:50%;background:#d98a1a}
+  .installbtn{
+    display:none;margin:0 auto 14px;padding:11px 18px;font-size:14px;font-weight:600;
+    background:var(--ink);color:#fff;border:0;border-radius:10px;cursor:pointer;font-family:inherit;
+  }
+  .installbtn.on{display:block}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="tip" id="tip" style="display:none">
+  <div class="tip-body">
+    <b>Save this for next time.</b> <span id="tipHow"></span> It will then sit on your home screen like an app — no need to find the link again.
+  </div>
+  <button class="tip-x" id="tipX" aria-label="Dismiss">&times;</button>
+</div>
+<button class="installbtn" id="installBtn" type="button">Add to Home screen</button>
+
+<a class="back" href="../">&lsaquo; All report tools</a>
+
+<header>
+  <div class="eyebrow">Crew report generator</div>
+  <h1>Extended Ground Transport</h1>
+  <div class="sub">Enter each detail once — arrival times, overrun and duty credit are calculated for you. Then copy the finished report.</div>
+</header>
+
+<div class="card">
+  <h2>The trip</h2>
+  <div class="field">
+    <label>Sector</label>
+    <div class="seg" id="sectorSeg">
+      <button type="button" data-v="BNE-OOL" class="on">BNE → OOL</button>
+      <button type="button" data-v="OOL-BNE">OOL → BNE</button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for="date">Date</label>
+      <input type="date" id="date">
+    </div>
+    <div class="field">
+      <label for="start">Transport start</label>
+      <input type="time" id="start" value="15:30">
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label>Rostered duration</label>
+      <div class="dur">
+        <select id="rosH"></select><span>h</span>
+        <select id="rosM"></select><span>m</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Actual duration</label>
+      <div class="dur">
+        <select id="actH"></select><span>h</span>
+        <select id="actM"></select><span>m</span>
+      </div>
+    </div>
+  </div>
+  <div class="field">
+    <label for="pickup">Transport pickup was delayed <span class="hint">minutes — leave blank if on time</span></label>
+    <input type="number" id="pickup" inputmode="numeric" placeholder="e.g. 20" min="0">
+  </div>
+  <div class="derived">
+    <div class="d-item"><div class="k">Sched arr</div><div class="v" id="dSched">–</div></div>
+    <div class="d-item"><div class="k">Actual arr</div><div class="v" id="dAct">–</div></div>
+    <div class="d-item"><div class="k">Over roster</div><div class="v bad" id="dOver">–</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>The flight</h2>
+  <div class="field">
+    <label>Purpose of transport</label>
+    <div class="seg" id="purposeSeg">
+      <button type="button" data-v="flight" class="on">To operate a flight</button>
+      <button type="button" data-v="home">Returning to home base</button>
+    </div>
+  </div>
+  <div id="flightFields">
+  <div class="row">
+    <div class="field">
+      <label for="flights">Flight numbers <span class="hint">e.g. JQ495/JQ494</span></label>
+      <input type="text" id="flights" placeholder="JQ495/JQ494" autocapitalize="characters">
+    </div>
+    <div class="field">
+      <label for="dep">Scheduled departure</label>
+      <input type="time" id="dep" value="18:00">
+    </div>
+  </div>
+  <div class="field">
+    <label for="delay">How late did it depart? <span class="hint">minutes — leave blank if covered / not delayed</span></label>
+    <input type="number" id="delay" inputmode="numeric" placeholder="e.g. 43" min="0">
+  </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Details</h2>
+  <div class="field">
+    <label>How were you assigned this duty?</label>
+    <div class="seg" id="dutySeg">
+      <button type="button" data-v="rostered" class="on">Rostered</button>
+      <button type="button" data-v="stb">Called out from STB</button>
+    </div>
+  </div>
+  <div class="toggle-row" style="border-top:1px solid var(--line)">
+    <div><div class="t-label">Phoned crewing about the delay</div><div class="t-sub">Adds the call to your actions</div></div>
+    <div class="switch"><input type="checkbox" id="crewing" checked><div class="knob"></div></div>
+  </div>
+  <div class="toggle-row" id="foRow">
+    <div><div class="t-label">Contacted other crew to plan expedited departure</div><div class="t-sub"></div></div>
+    <div class="switch"><input type="checkbox" id="fo"><div class="knob"></div></div>
+  </div>
+  <div class="toggle-row">
+    <div><div class="t-label">Uber</div><div class="t-sub">Less comfortable than Hughes transport option</div></div>
+    <div class="switch"><input type="checkbox" id="uber"><div class="knob"></div></div>
+  </div>
+  <div class="toggle-row">
+    <div><div class="t-label">I have a screenshot of the Google/Apple Maps/Waze with the projected travel time</div><div class="t-sub">Remember to attach the screenshot to the Intelex report</div></div>
+    <div class="switch"><input type="checkbox" id="maps"><div class="knob"></div></div>
+  </div>
+  <div class="field" id="mapsField" style="display:none;padding-top:12px">
+    <label for="mapsEst">Projected travel time for your start time <span class="hint">e.g. 1 hr 40 min – 2 hr 40 min</span></label>
+    <input type="text" id="mapsEst" placeholder="1 hr 40 min – 2 hr 40 min">
+  </div>
+</div>
+
+<div class="card">
+  <h2>Report preview</h2>
+  <div class="preview" id="preview"></div>
+  <div class="copybar">
+    <button class="copybtn" id="copy">Copy report</button>
+    <div class="note">Paste straight into Intelex. If you ticked the screenshot option, remember to attach it to the Intelex report.</div>
+  </div>
+</div>
+
+<footer>
+  Transport Report <span class="ver" id="ver">v1.0</span> &middot; works offline once opened
+  <div class="offline-dot" id="offlineDot">No signal — the form still works</div>
+</footer>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+
+  // ---- save-to-home-screen tip ----
+  (function(){
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    let dismissed=false;
+    try{ dismissed = sessionStorage.getItem('tipDismissed')==='1'; }catch(e){}
+    if(!standalone && !dismissed){
+      const ua=navigator.userAgent;
+      const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+      const isAndroid=/Android/.test(ua);
+      let how;
+      if(isIOS) how='Tap the Share button below, then choose <b>Add to Home Screen</b>.';
+      else if(isAndroid) how='Open the browser menu (⋮), then choose <b>Add to Home screen</b>.';
+      else how='Bookmark this page, or on your phone use your browser menu and choose <b>Add to Home Screen</b>.';
+      $('tipHow').innerHTML=how;
+      $('tip').style.display='flex';
+    }
+    $('tipX').addEventListener('click',()=>{
+      $('tip').style.display='none';
+      try{ sessionStorage.setItem('tipDismissed','1'); }catch(e){}
+    });
+  })();
+
+  // populate duration selects
+  function fillSel(sel,max,def){for(let i=0;i<=max;i++){const o=document.createElement('option');o.value=i;o.textContent=i;if(i===def)o.selected=true;sel.appendChild(o)}}
+  function fillMin(sel,def){for(let i=0;i<60;i+=5){const o=document.createElement('option');o.value=i;o.textContent=String(i).padStart(2,'0');if(i===def)o.selected=true;sel.appendChild(o)}}
+  fillSel($('rosH'),5,1); fillMin($('rosM'),30);
+  fillSel($('actH'),6,2); fillMin($('actM'),45);
+
+  // date defaults to today
+  const today=new Date();
+  $('date').value=today.toISOString().slice(0,10);
+
+  // sector toggle
+  let sector='BNE-OOL';
+  $('sectorSeg').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    sector=b.dataset.v;
+    document.querySelectorAll('#sectorSeg button').forEach(x=>x.classList.toggle('on',x===b));
+    render();
+  });
+
+  // duty assignment toggle
+  let dutyType='rostered';
+  $('dutySeg').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    dutyType=b.dataset.v;
+    document.querySelectorAll('#dutySeg button').forEach(x=>x.classList.toggle('on',x===b));
+    render();
+  });
+
+  // purpose toggle
+  let purpose='flight';
+  $('purposeSeg').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    purpose=b.dataset.v;
+    document.querySelectorAll('#purposeSeg button').forEach(x=>x.classList.toggle('on',x===b));
+    $('flightFields').style.display=purpose==='flight'?'block':'none';
+    $('foRow').style.display=purpose==='flight'?'flex':'none';
+    render();
+  });
+
+  $('maps').addEventListener('change',()=>{ $('mapsField').style.display=$('maps').checked?'block':'none'; render(); });
+
+  function hm(min){const h=Math.floor(min/60),m=min%60;
+    if(h&&m)return h+' hour'+(h>1?'s':'')+' '+m+' minute'+(m>1?'s':'');
+    if(h)return h+' hour'+(h>1?'s':'');
+    return m+' minute'+(m!==1?'s':'');}
+  function clock(min){min=((min%1440)+1440)%1440;return String(Math.floor(min/60)).padStart(2,'0')+String(min%60).padStart(2,'0');}
+  function parseTime(v){if(!v)return null;const[p,q]=v.split(':');return(+p)*60+(+q);}
+  function fmtDate(v){if(!v)return'[date]';const d=new Date(v+'T12:00:00');
+    return d.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+
+  function build(){
+    const start=parseTime($('start').value);
+    const ros=(+$('rosH').value)*60+(+$('rosM').value);
+    const act=(+$('actH').value)*60+(+$('actM').value);
+    const dep=purpose==='flight'?parseTime($('dep').value):null;
+    const pickup=Math.max(0,parseInt($('pickup').value)||0);
+    const over=act-ros;
+    const schedArr=start!=null?start+ros:null;
+    const actArr=start!=null?start+pickup+act:null;
+    const flights=$('flights').value.trim()||'[flight numbers]';
+    const delay=purpose==='flight'?$('delay').value.trim():'';
+    const [from,to]=sector==='BNE-OOL'?['Brisbane Airport','Gold Coast']:['Gold Coast Airport','Brisbane'];
+    const short=sector==='BNE-OOL'?'BNE–OOL':'OOL–BNE';
+
+    // derived strip
+    $('dSched').textContent=schedArr!=null?clock(schedArr):'–';
+    $('dAct').textContent=actArr!=null?clock(actArr):'–';
+    $('dOver').textContent=over>0?'+'+over+' min':(over+' min');
+
+    const afterDep=(actArr!=null&&dep!=null)?actArr-dep:null;
+
+    let arrLine;
+    if(afterDep==null){
+      arrLine=(purpose==='home'&&over>0)?` (${over} minutes after the scheduled arrival)`:'';
+    }
+    else if(afterDep>0) arrLine=` (${afterDep} minutes after the scheduled ${clock(dep)} departure)`;
+    else if(afterDep===0) arrLine=` (exactly at the scheduled ${clock(dep)} departure time)`;
+    else arrLine=` (${-afterDep} minutes before the scheduled ${clock(dep)} departure)`;
+
+    let r='';
+    r+=`Extended Ground Transport (${short})\n\n`;
+    r+=`Date of occurrence: ${fmtDate($('date').value)}\n`;
+    r+=`Duty type: Rostered ground transport, ${from} to ${to}${purpose==='home'?' (return to home base)':''}\n`;
+    r+=`Rostered transport time: ${hm(ros)} (commencing ${clock(start)} and arriving ${clock(schedArr)})\n`;
+    r+=`Actual transport time: ${hm(act)} (${over} minutes over roster)\n`;
+    if(pickup>0)r+=`Transport pickup: delayed ${pickup} minutes (journey commenced ${clock(start+pickup)})\n`;
+    if(dep!=null){r+=`Scheduled arrival: ${clock(schedArr)} (for ${clock(dep)} departure)\n`;}
+    else if(purpose==='home'){r+=`Scheduled arrival: ${clock(schedArr)}\n`;}
+    r+=`Actual arrival: ${clock(actArr)}${arrLine}\n\n`;
+
+    r+=`Description\n`;
+    r+=(dutyType==='stb'?`I was called out from STB for ground transport`:`I was rostered for ground transport`);
+    const pickLine=pickup>0?`The transport pickup was delayed by ${pickup} minutes, with the journey not commencing until ${clock(start+pickup)}.\n`:'';
+    if(purpose==='home'){
+      r+=` from ${from} to the ${to} returning to home base at the completion of my duty, with a planned journey time of ${hm(ros)}, arriving at ${clock(schedArr)}.\n`;
+      r+=pickLine;
+      r+=`The actual journey took ${hm(act)}, and I arrived at ${clock(actArr)}. This extended my duty period and delayed the commencement of my rest.\n`;
+    }else{
+    r+=` from ${from} to the ${to} to operate services ${flights} with a planned journey time of ${hm(ros)}, arriving at ${clock(schedArr)}`;
+    if(dep!=null)r+=` ahead of a ${clock(dep)} departure`;
+    r+=`.\n`;
+    r+=pickLine;
+    r+=`The actual journey took ${hm(act)}, and I arrived at ${clock(actArr)}`;
+    if(afterDep!=null&&afterDep>0){
+      r+=` — after the scheduled departure time. The ${dep!=null?(dep-schedArr)+'-minute ':''}buffer built into the roster was fully consumed by the delay, with no ability on my part to influence the outcome once underway.\n`;
+    }else if(afterDep!=null&&afterDep<0){
+      r+=`. This effectively reduced my 'sign on time' for pre flight duties.\n`;
+    }else{
+      r+=`.\n`;
+    }
+    }
+    if($('uber').checked)r+=`The transport was provided via Uber, which is a less comfortable option than the usual Hughes transport for a journey of this duration.\n`;
+    const acts=[];
+    if($('crewing').checked)acts.push('I made phone calls to crewing to advise them of the delay');
+    if(purpose==='flight'&&$('fo').checked)acts.push('I made contact with the other crew to plan for an expedited departure once I arrived');
+    if(acts.length)r+=acts.join('. ')+'.\n';
+    r+=`\nImpact\n`;
+    if(delay)r+=`The flight departed ${delay} minutes late.\n`;
+    r+=`The journey involved ${hm(act)} of continuous sitting with no opportunity to stand, stretch, take a comfort break or access food and water. A trip of that duration in a road vehicle without any break is uncomfortable and tiring in itself, and it compounds with any seated duty that follows.\n`;
+    if(afterDep!=null&&afterDep>=0)r+=`Additional stress and pressure is induced when the transport time, which I have no control over, results in arriving after the scheduled departure time.\n`;
+
+    r+=`\nDuty Credit\n`;
+    r+=`Under the EA, this transport is credited at half the rostered time — ${hm(Math.round(ros/2))} against a rostered ${hm(ros)}. The actual journey took ${hm(act)}, yet the credit remains based on the rostered figure. Where actual transport time materially exceeds what was rostered, it would be fair and reasonable for the credit to reflect half of the actual time (in this case ${hm(Math.floor(act/2))}), rather than half of a planned figure that no longer reflects reality.\n`;
+
+    if($('maps').checked){
+      const est=$('mapsEst').value.trim()||'[estimate]';
+      r+=`\nContext\n`;
+      r+=`I have checked the fastest route departing from ${from} to ${to} at ${clock(start)} (the time of my rostered duty) using a navigation app (Google/Apple Maps/Waze). It estimates the trip will take ${est}. A screenshot of the projected travel time is attached to this report.\n`;
+    }
+
+    r+=`\nRecommendations\n`;
+    r+=`The standard ${hm(ros)} allowance for the ${short} sector no longer reflects actual journey times. Travel between the two locations has been consistently and increasingly longer. A one-size-fits-all transport time no longer works for this sector.\n`;
+    r+=`There are two feasible options to alleviate this.\n`;
+    r+=`1. Allow for and roster the transport times differently throughout the day based on data which is available through phone apps such as Waze, Apple Maps and Google Maps.\n`;
+    r+=`2. The 50% credit for this sector should be based on actual rather than rostered time if it goes above the rostered ${hm(ros)}.\n`;
+    r+=`For journeys planned or trending beyond two hours, consideration to a comfort stop should be provided. Long periods of sedentary behaviour in confined areas are bad for health according to Safe Work Australia.`;
+    return r;
+  }
+
+  function render(){ $('preview').textContent=build(); }
+
+  document.querySelectorAll('input,select').forEach(el=>{
+    el.addEventListener('input',render);
+    el.addEventListener('change',render);
+  });
+
+  $('copy').addEventListener('click',()=>{
+    const text=build();
+    const done=()=>{const b=$('copy');b.textContent='Copied ✓';b.classList.add('done');
+      setTimeout(()=>{b.textContent='Copy report';b.classList.remove('done')},2200);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(()=>fallback(text,done));
+    }else fallback(text,done);
+  });
+  function fallback(text,done){
+    const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done();}catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  render();
+})();
+
+/* ---- offline support, install prompt, connection state ---- */
+(function(){
+  const $=id=>document.getElementById(id);
+
+  // Register the service worker so the page works with no signal.
+  if('serviceWorker' in navigator && location.protocol==='https:'){
+    window.addEventListener('load',()=>{
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    });
+  }
+
+  // Android / desktop Chrome: offer a real install button.
+  let deferred=null;
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault();
+    deferred=e;
+    const t=$('tip'); if(t) t.style.display='none';
+    $('installBtn').classList.add('on');
+  });
+  $('installBtn').addEventListener('click',async()=>{
+    if(!deferred) return;
+    deferred.prompt();
+    await deferred.userChoice;
+    deferred=null;
+    $('installBtn').classList.remove('on');
+  });
+  window.addEventListener('appinstalled',()=>{
+    $('installBtn').classList.remove('on');
+    const t=$('tip'); if(t) t.style.display='none';
+  });
+
+  // Quiet reassurance when there's no signal.
+  function conn(){ $('offlineDot').classList.toggle('on',!navigator.onLine); }
+  window.addEventListener('online',conn);
+  window.addEventListener('offline',conn);
+  conn();
+})();
+</script>
+</body>
+</html>

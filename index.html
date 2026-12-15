@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSR Report Tools</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="HSR Reports">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#16233a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<style>
+  :root{
+    --ink:#16233a;
+    --ink-soft:#5a6a85;
+    --paper:#f5f7fa;
+    --card:#ffffff;
+    --line:#dde4ee;
+    --accent:#e8490f;
+    --accent-soft:#fdece5;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--paper);color:var(--ink);
+    padding:16px;max-width:680px;margin:0 auto;
+    -webkit-font-smoothing:antialiased;
+  }
+  .tip{
+    display:flex;gap:10px;align-items:flex-start;
+    background:var(--accent-soft);border:1px solid #f6c6b0;
+    border-radius:12px;padding:12px 12px 12px 14px;margin-bottom:14px;
+  }
+  .tip-body{flex:1;font-size:13px;line-height:1.5;color:#7a2c0d}
+  .tip-body b{color:#5e2109}
+  .tip-x{
+    background:none;border:0;font-size:20px;line-height:1;
+    color:#a6532f;cursor:pointer;padding:0 2px;font-family:inherit;flex-shrink:0;
+  }
+  .installbtn{
+    display:none;margin:0 auto 14px;padding:11px 18px;font-size:14px;font-weight:600;
+    background:var(--ink);color:#fff;border:0;border-radius:10px;cursor:pointer;font-family:inherit;
+  }
+  .installbtn.on{display:block}
+
+  header{margin:8px 0 22px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{font-size:24px;font-weight:700;letter-spacing:-.01em;margin-top:4px}
+  .sub{color:var(--ink-soft);font-size:14px;margin-top:6px;line-height:1.5}
+
+  .tool{
+    display:flex;align-items:center;gap:14px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px;margin-bottom:12px;text-decoration:none;color:inherit;
+    transition:border-color .15s, transform .1s;
+  }
+  .tool:hover{border-color:var(--accent)}
+  .tool:active{transform:scale(.99)}
+  .tool .ic{
+    width:44px;height:44px;border-radius:11px;background:var(--ink);
+    flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  }
+  .tool .ic svg{width:26px;height:26px}
+  .tool .txt{flex:1;min-width:0}
+  .tool .nm{font-size:15.5px;font-weight:700;letter-spacing:-.005em}
+  .tool .ds{font-size:13px;color:var(--ink-soft);margin-top:3px;line-height:1.45}
+  .tool .arw{color:var(--ink-soft);font-size:20px;flex-shrink:0}
+
+  .empty{
+    border:1.5px dashed var(--line);border-radius:14px;padding:18px 16px;
+    text-align:center;color:var(--ink-soft);font-size:13px;line-height:1.5;
+  }
+  footer{text-align:center;font-size:11.5px;color:var(--ink-soft);margin:22px 0 8px;line-height:1.6}
+  footer .ver{font-family:var(--mono)}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="tip" id="tip" style="display:none">
+  <div class="tip-body">
+    <b>Save this for next time.</b> <span id="tipHow"></span> It will then sit on your home screen like an app — one icon for every report tool here.
+  </div>
+  <button class="tip-x" id="tipX" aria-label="Dismiss">&times;</button>
+</div>
+<button class="installbtn" id="installBtn" type="button">Add to Home screen</button>
+
+<header>
+  <div class="eyebrow">Jetstar BNE / SEQ Pilots</div>
+  <h1>HSR Report Tools</h1>
+  <div class="sub">Fill in the details once and get a complete report, ready to paste into Intelex. Everything stays on your phone — nothing is uploaded or tracked.</div>
+</header>
+
+<a class="tool" href="transport/">
+  <div class="ic">
+    <svg viewBox="70 165 376 220" aria-hidden="true">
+      <path d="M96 320 h320" stroke="#e8490f" stroke-width="30" stroke-linecap="round" fill="none"/>
+      <path d="M96 320 L136 196 h240 L416 320" stroke="#e8490f" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="160" cy="344" r="28" fill="#fff"/>
+      <circle cx="352" cy="344" r="28" fill="#fff"/>
+    </svg>
+  </div>
+  <div class="txt">
+    <div class="nm">Extended Ground Transport</div>
+    <div class="ds">Transport running over its rostered time — missed departures, reduced sign-on, pickup delays, duty credit.</div>
+  </div>
+  <div class="arw">&rsaquo;</div>
+</a>
+
+<div class="empty">More report tools will appear here as they're added.<br>No need for a new link — they show up on this page.</div>
+
+<footer>
+  HSR Report Tools <span class="ver">v1.0</span> &middot; works offline once opened
+</footer>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+
+  // save-to-home-screen tip
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  let dismissed=false;
+  try{ dismissed = sessionStorage.getItem('hubTipDismissed')==='1'; }catch(e){}
+  if(!standalone && !dismissed){
+    const ua=navigator.userAgent;
+    const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    const isAndroid=/Android/.test(ua);
+    let how;
+    if(isIOS) how='Tap the Share button below, then choose <b>Add to Home Screen</b>.';
+    else if(isAndroid) how='Open the browser menu (⋮), then choose <b>Add to Home screen</b>.';
+    else how='Bookmark this page, or on your phone use your browser menu and choose <b>Add to Home Screen</b>.';
+    $('tipHow').innerHTML=how;
+    $('tip').style.display='flex';
+  }
+  $('tipX').addEventListener('click',()=>{
+    $('tip').style.display='none';
+    try{ sessionStorage.setItem('hubTipDismissed','1'); }catch(e){}
+  });
+
+  // offline support
+  if('serviceWorker' in navigator && location.protocol==='https:'){
+    window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+  }
+
+  // Android / desktop install button
+  let deferred=null;
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault(); deferred=e;
+    $('tip').style.display='none';
+    $('installBtn').classList.add('on');
+  });
+  $('installBtn').addEventListener('click',async()=>{
+    if(!deferred) return;
+    deferred.prompt(); await deferred.userChoice; deferred=null;
+    $('installBtn').classList.remove('on');
+  });
+  window.addEventListener('appinstalled',()=>{
+    $('installBtn').classList.remove('on');
+    $('tip').style.display='none';
+  });
+})();
+</script>
+</body>
+</html>
