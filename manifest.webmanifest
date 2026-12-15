@@ -1,7 +1,7 @@
 {
   "name": "HSR Report Tools",
   "short_name": "HSR Reports",
-  "description": "Report generators for Jetstar BNE/SEQ pilots — fill in the details once, paste into Intelex.",
+  "description": "Report generators for crew — fill in the details once, get a report ready to submit.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

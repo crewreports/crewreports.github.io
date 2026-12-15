@@ -1,6 +1,6 @@
 # HSR Report Tools
 
-Report generators for Jetstar BNE/SEQ pilots. Each tool is a single page: enter the
+Report generators for BNE/SEQ pilots. Each tool is a single page: enter the
 details once, and it produces a complete report ready to paste into Intelex.
 
 Everything runs in the browser. No data leaves the device — nothing is uploaded,
