@@ -1,11 +1,11 @@
-/* HSR Report Tools - hub service worker
+/* Crew Reports - hub service worker
    Network-first, cache fallback:
    - Online  -> always the latest files, so your edits reach crew immediately.
    - Offline -> the last copy that was loaded, so the tools still work with no signal.
    Each tool folder has its own sw.js covering that tool.
    You do not need to touch this file when you change wording in a tool. */
 
-const PREFIX = 'hsr-hub-';
+const PREFIX = 'crewreports-hub-';
 const CACHE = PREFIX + 'v1';
 
 const ASSETS = [

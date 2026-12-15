@@ -1,6 +1,6 @@
 {
-  "name": "HSR Report Tools",
-  "short_name": "HSR Reports",
+  "name": "Crew Reports",
+  "short_name": "Crew Reports",
   "description": "Report generators for crew — fill in the details once, get a report ready to submit.",
   "start_url": "./",
   "scope": "./",

@@ -1,7 +1,7 @@
-# HSR Report Tools
+# Crew Reports
 
-Report generators for BNE/SEQ pilots. Each tool is a single page: enter the
-details once, and it produces a complete report ready to paste into Intelex.
+Report generators for crew. Each tool is a single page: enter the
+details once, and it produces a complete report ready to submit.
 
 Everything runs in the browser. No data leaves the device — nothing is uploaded,
 stored or tracked. Works offline once opened.

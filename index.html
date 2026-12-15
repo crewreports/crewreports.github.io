@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HSR Report Tools</title>
+<title>Crew Reports</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="HSR Reports">
+<meta name="apple-mobile-web-app-title" content="Crew Reports">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#16233a">
 <link rel="manifest" href="manifest.webmanifest">
@@ -81,18 +81,9 @@
 </head>
 <body>
 
-<div class="tip" id="tip" style="display:none">
-  <div class="tip-body">
-    <b>Save this for next time.</b> <span id="tipHow"></span> It will then sit on your home screen like an app — one icon for every report tool here.
-  </div>
-  <button class="tip-x" id="tipX" aria-label="Dismiss">&times;</button>
-</div>
-<button class="installbtn" id="installBtn" type="button">Add to Home screen</button>
-
 <header>
-  <div class="eyebrow">BNE / SEQ Pilots</div>
-  <h1>HSR Report Tools</h1>
-  <div class="sub">Fill in the details once and get a complete report, ready to paste into Intelex. Everything stays on your phone — nothing is uploaded or tracked.</div>
+  <h1>Crew Reports</h1>
+  <div class="sub">Fill in the details once and get a complete report, ready to submit. Everything stays on your phone — nothing is uploaded or tracked.</div>
 </header>
 
 <a class="tool" href="transport/">
@@ -111,10 +102,19 @@
   <div class="arw">&rsaquo;</div>
 </a>
 
-<div class="empty">More report tools will appear here as they're added.<br>No need for a new link — they show up on this page.</div>
+<div class="empty">More reports will appear here as they're added.<br>No need for a new link — they show up on this page.</div>
+
+<div class="tip" id="tip" style="display:none">
+  <div class="tip-body">
+    <b>Save this for next time.</b> <span id="tipHow"></span> It will then sit on your home screen like an app — one icon for every report here.
+  </div>
+  <button class="tip-x" id="tipX" aria-label="Dismiss">&times;</button>
+</div>
+<button class="installbtn" id="installBtn" type="button">Add to Home screen</button>
+
 
 <footer>
-  HSR Report Tools <span class="ver">v1.0</span> &middot; works offline once opened
+  Crew Reports <span class="ver">v1.1</span> &middot; works offline once opened
 </footer>
 
 <script>
@@ -124,7 +124,7 @@
   // save-to-home-screen tip
   const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
   let dismissed=false;
-  try{ dismissed = sessionStorage.getItem('hubTipDismissed')==='1'; }catch(e){}
+  try{ dismissed = localStorage.getItem('hubTipDismissed')==='1'; }catch(e){}
   if(!standalone && !dismissed){
     const ua=navigator.userAgent;
     const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -138,7 +138,7 @@
   }
   $('tipX').addEventListener('click',()=>{
     $('tip').style.display='none';
-    try{ sessionStorage.setItem('hubTipDismissed','1'); }catch(e){}
+    try{ localStorage.setItem('hubTipDismissed','1'); }catch(e){}
   });
 
   // offline support
